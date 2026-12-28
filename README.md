@@ -67,14 +67,20 @@ From a workspace containing the sibling SDK repositories:
 ../slytechs-builds/bin/sly-dev -m plain run cpp_ex803_basic_live_capture -- --live
 ```
 
-## Ready for DPDK, Napatech, or Protocol Artifacts? -> SlyPcap
+## Ready for DPDK, Napatech, or Protocol Artifacts? -> SlyWorks
 
 `slypcap` is designed as a lightweight, zero-ceremony entry point on top of
 `libpcap` / Npcap. When your application grows to need multi-queue hardware capture
 (DPDK, Napatech NTAPI), multi-port `NetScope` pipelines, `PacketChannel` /
 `ProtocolChannel` / `TokenChannel` concurrency, or stateful `ProtocolArtifact` streams,
-move up to **SlyPcap** (`slyworks-core` and `slyworks-examples`) —
+move up to **SlyWorks** (`slyworks-core` and `slyworks-examples`) —
 the same `Packet`, `PacketBurst`, memory pools, and protocol packs carry over directly.
+
+## Trademarks
+
+Napatech and NTAPI are trademarks of Napatech A/S. Sly Technologies is not affiliated
+with or endorsed by Napatech. The Napatech backend requires the NTAPI SDK and drivers,
+obtained from Napatech.
 
 ## License
 
