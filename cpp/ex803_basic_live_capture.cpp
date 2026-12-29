@@ -62,6 +62,22 @@ std::string pick_live_device()
     return {};
 }
 
+/*
+ * A device name given on the command line selects that device when it
+ * exists, through match_if_present; otherwise the default live device is used.
+ */
+std::string select_live_device(const std::string &device)
+{
+    if (!device.empty()) {
+        const std::vector<PcapDevice> devs =
+            NetPcap::find_all_devs(DeviceFilter::all().match_if_present(device));
+        if (!devs.empty() && devs.front().name() == device) {
+            return std::string(devs.front().name());
+        }
+    }
+    return pick_live_device();
+}
+
 } /* namespace */
 
 int main(int argc, char **argv)
@@ -74,6 +90,10 @@ int main(int argc, char **argv)
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 iface = argv[++i];
             }
+        } else if (i == 1 && argv[i][0] != '-') {
+            /* A device name as the first argument selects live capture on it. */
+            live = true;
+            iface = argv[i];
         }
     }
 
@@ -85,9 +105,7 @@ int main(int argc, char **argv)
         std::uint64_t bytes = 0u;
 
         if (live) {
-            if (iface.empty()) {
-                iface = pick_live_device();
-            }
+            iface = select_live_device(iface);
             if (iface.empty()) {
                 std::cerr << "no up non-loopback capture device found\n";
                 return 1;

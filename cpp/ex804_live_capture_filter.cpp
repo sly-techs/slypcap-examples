@@ -62,6 +62,10 @@ int main(int argc, char **argv)
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 iface = argv[++i];
             }
+        } else if (i == 1 && argv[i][0] != '-') {
+            /* A device name as the first argument selects live capture on it. */
+            live = true;
+            iface = argv[i];
         }
     }
 
@@ -78,7 +82,13 @@ int main(int argc, char **argv)
         std::uint32_t matched = 0u;
 
         if (live) {
-            if (iface.empty()) {
+            /*
+             * A device name given on the command line selects that device when
+             * it exists, through match_if_present; otherwise the default live device is used.
+             */
+            const std::vector<PcapDevice> named =
+                NetPcap::find_all_devs(DeviceFilter::all().match_if_present(iface));
+            if (iface.empty() || named.empty() || named.front().name() != iface) {
                 const auto dev = NetPcap::default_device();
                 iface = dev.has_value() ? std::string(dev->name()) : std::string("lo");
             }

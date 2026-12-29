@@ -69,6 +69,32 @@ static bool pick_live_device(char out_name[256], sly_error_info_t *err)
     return false;
 }
 
+/*
+ * A device name given on the command line selects that device when it
+ * exists, through match_if_present; otherwise the default live device is used.
+ */
+static bool select_live_device(const char *device, char out_name[256], sly_error_info_t *err)
+{
+    if (device != NULL) {
+        sly_netpcap_device_filter_t filter;
+        sly_netpcap_device_filter_init(&filter);
+        sly_netpcap_device_filter_set_match_if_present(&filter, device);
+        sly_netpcap_devices_t *devs = sly_netpcap_find_devs(&filter, err);
+        if (devs != NULL) {
+            sly_netpcap_device_t dev;
+            bool found = sly_netpcap_devices_count(devs) > 0u &&
+                         sly_netpcap_devices_at(devs, 0u, &dev, err) == SLY_OK &&
+                         strcmp(dev.name, device) == 0;
+            sly_netpcap_devices_free(devs);
+            if (found) {
+                snprintf(out_name, 256u, "%s", dev.name);
+                return true;
+            }
+        }
+    }
+    return pick_live_device(out_name, err);
+}
+
 int main(int argc, char **argv)
 {
     bool live = false;
@@ -87,15 +113,17 @@ int main(int argc, char **argv)
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 iface_arg = argv[++i];
             }
+        } else if (i == 1 && argv[i][0] != '-') {
+            /* A device name as the first argument selects live capture on it. */
+            live = true;
+            iface_arg = argv[i];
         }
     }
 
     sly_error_info_init(&err);
 
     if (live) {
-        if (iface_arg != NULL) {
-            snprintf(dev_name, sizeof(dev_name), "%s", iface_arg);
-        } else if (!pick_live_device(dev_name, &err)) {
+        if (!select_live_device(iface_arg, dev_name, &err)) {
             fprintf(stderr, "no up non-loopback capture device found\n");
             return 1;
         }
