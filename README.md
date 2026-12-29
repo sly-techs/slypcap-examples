@@ -12,7 +12,7 @@ privileges or live traffic required). Examples that support live interfaces (`ex
 
 ## Status
 
-This repository is part of the Sly Techs native SDK release **0.2.0**. All SDK
+This repository is part of the Sly Techs native SDK release **0.3.0**. All SDK
 libraries share this lockstep version. The examples are written in C11 and C++20 and build
 with CMake 3.25 or newer. The API is in alpha and may still change before 1.0.0.
 
