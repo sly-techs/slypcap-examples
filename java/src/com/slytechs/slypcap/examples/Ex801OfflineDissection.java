@@ -44,12 +44,12 @@ public final class Ex801OfflineDissection {
     public static void main(String[] args) throws Exception {
         Path file = args.length > 0 ? Path.of(args[0]) : SamplePcap.write();
 
-        try (NetPcap pcap = NetPcap.openOffline(file.toString());
-                Ethernet ethernet = new Ethernet();
-                Ip4 ip4 = new Ip4();
-                Tcp tcp = new Tcp();
-                Udp udp = new Udp()) {
+        Ethernet ethernet = new Ethernet();
+        Ip4 ip4 = new Ip4();
+        Tcp tcp = new Tcp();
+        Udp udp = new Udp();
 
+        try (NetPcap pcap = NetPcap.openOffline(file.toString())) {
             System.out.printf("reading %s (datalink %d, snaplen %d)%n",
                     file.getFileName(), pcap.datalink(), pcap.snapshot());
 
@@ -59,19 +59,16 @@ public final class Ex801OfflineDissection {
                 frame++;
                 StringBuilder line = new StringBuilder("frame #" + frame + ": " + packet.length() + " bytes");
 
-                if (hasHeader(packet, "eth")) {
-                    ethernet.bind(packet);
-                    line.append(", ethernet type 0x").append(Integer.toHexString(ethernet.type()));
+                if (packet.hasHeader(ethernet)) {
+                    line.append(", ethernet ").append(ethernet.src()).append(" -> ").append(ethernet.dst())
+                            .append(" type 0x").append(Integer.toHexString(ethernet.type()));
                 }
-                if (hasHeader(packet, "ip")) {
-                    ip4.bind(packet);
-                    line.append(", ip ").append(ipv4(ip4.src())).append(" -> ").append(ipv4(ip4.dst()));
+                if (packet.hasHeader(ip4)) {
+                    line.append(", ip ").append(ip4.src()).append(" -> ").append(ip4.dst());
                 }
-                if (hasHeader(packet, "tcp")) {
-                    tcp.bind(packet);
+                if (packet.hasHeader(tcp)) {
                     line.append(", tcp ").append(tcp.srcPort()).append(" -> ").append(tcp.dstPort());
-                } else if (hasHeader(packet, "udp")) {
-                    udp.bind(packet);
+                } else if (packet.hasHeader(udp)) {
                     line.append(", udp ").append(udp.srcPort()).append(" -> ").append(udp.dstPort());
                 }
 
@@ -85,20 +82,5 @@ public final class Ex801OfflineDissection {
         } catch (ForeignException e) {
             System.err.println("error: " + e.getMessage());
         }
-    }
-
-    /** True if the dissected packet has a recorded header with this protocol name. */
-    static boolean hasHeader(Packet packet, String protocolName) {
-        for (HeaderEntry header : packet.headers()) {
-            if (header.protocolName().equals(protocolName)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    static String ipv4(long address) {
-        return ((address >> 24) & 0xff) + "." + ((address >> 16) & 0xff) + "."
-                + ((address >> 8) & 0xff) + "." + (address & 0xff);
     }
 }

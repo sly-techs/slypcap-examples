@@ -39,7 +39,9 @@ import com.slytechs.slypcap.SlyPcap;
  *
  * A device name given as the first argument selects that device when it
  * exists, through DeviceFilter.matchIfPresent(); otherwise the default live
- * device is used.
+ * device is used. Lab runs should always pass a device, for example lo.
+ *
+ * Live capture needs root, or the capability to open capture sockets.
  *
  * Usage: Ex803LiveCaptureFilter [device]
  */
@@ -48,47 +50,45 @@ public final class Ex803LiveCaptureFilter {
     public static void main(String[] args) {
         String device = selectDevice(args.length > 0 ? args[0] : null);
 
+        Ip4 ip4 = new Ip4();
         try (NetPcapSettings settings = new NetPcapSettings()
                         .promiscuous(false)
                         .immediateMode(true)
                         .timeout(100);
-                NetPcap pcap = NetPcap.openLive(device, settings);
-                Ip4 ip4 = new Ip4()) {
+                NetPcap pcap = NetPcap.openLive(device, settings)) {
 
             pcap.filter("icmp or udp or tcp");
             System.out.println("capturing on " + device + " with filter 'icmp or udp or tcp'");
 
-            int[] count = { 0 };
-            pcap.loop(10, packet -> {
-                count[0]++;
-                printPacket(count[0], packet, ip4);
-            });
-            System.out.println(count[0] + " packets captured on " + device);
+            int captured = pcap.loop(10, packet -> printPacket(packet, ip4));
+            System.out.println(captured + " packets captured on " + device);
         } catch (ForeignException e) {
             System.err.println("error: " + e.getMessage());
         }
     }
 
-    /** The named device if it exists, otherwise the default live device. */
+    /**
+     * The named device if it exists, otherwise the default live device.
+     * matchIfPresent() returns only the named device when it exists, and
+     * otherwise falls through to the rest of the filter, here every device.
+     */
     static String selectDevice(String name) {
         if (name != null) {
             try (DeviceFilter filter = new DeviceFilter().matchIfPresent(name)) {
                 List<PcapDevice> devices = SlyPcap.findDevices(filter);
-                if (!devices.isEmpty() && devices.get(0).name().equals(name)) {
-                    return name;
+                if (devices.size() == 1) {
+                    return devices.get(0).name();
                 }
             }
         }
         return SlyPcap.defaultDevice().name();
     }
 
-    static void printPacket(int index, Packet packet, Ip4 ip4) {
-        if (Ex801OfflineDissection.hasHeader(packet, "ip")) {
-            ip4.bind(packet);
-            System.out.printf("packet %d: %d bytes, ip %s -> %s%n", index, packet.length(),
-                    Ex801OfflineDissection.ipv4(ip4.src()), Ex801OfflineDissection.ipv4(ip4.dst()));
+    static void printPacket(Packet packet, Ip4 ip4) {
+        if (packet.hasHeader(ip4)) {
+            System.out.printf("%d bytes, ip %s -> %s%n", packet.length(), ip4.src(), ip4.dst());
         } else {
-            System.out.printf("packet %d: %d bytes%n", index, packet.length());
+            System.out.printf("%d bytes%n", packet.length());
         }
     }
 }

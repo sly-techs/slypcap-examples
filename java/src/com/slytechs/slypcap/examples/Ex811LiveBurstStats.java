@@ -32,6 +32,12 @@ import com.slytechs.slypcap.PcapStats;
  * Captures live packets in bursts with nextBurst(), counts them, and prints
  * the capture statistics at the end.
  *
+ * A device name given as the first argument selects that device when it
+ * exists; otherwise the default live device is used. Lab runs should always
+ * pass a device, for example lo.
+ *
+ * Live capture needs root, or the capability to open capture sockets.
+ *
  * Usage: Ex811LiveBurstStats [device]
  */
 public final class Ex811LiveBurstStats {

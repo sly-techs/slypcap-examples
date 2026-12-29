@@ -67,6 +67,38 @@ From a workspace containing the sibling SDK repositories:
 ../slytechs-builds/bin/sly-dev -m plain run cpp_ex803_basic_live_capture -- --live
 ```
 
+## Java Examples
+
+The `java/` directory is one Maven project with four Java examples for the
+slypcap-java bindings. It builds against the installed slypcap-java and
+slypack-java 0.5.0-SNAPSHOT artifacts and needs Java 22 or newer.
+
+| Example | Description |
+| --- | --- |
+| `Ex801OfflineDissection` | Reads an offline capture file and prints Ethernet, IPv4 and TCP or UDP header fields. |
+| `Ex803LiveCaptureFilter` | Captures live on a device with a BPF filter and prints packets from a packet handler. |
+| `Ex811LiveBurstStats` | Captures live in bursts and prints the capture statistics at the end. |
+| `Ex813PcapDumper` | Reads an offline capture file and writes its TCP packets to a new capture file. |
+
+```sh
+cd java
+mvn compile
+java --enable-native-access=ALL-UNNAMED -cp "target/classes:$(mvn -q dependency:build-classpath -Dmdep.outputFile=/dev/stdout)" \
+    com.slytechs.slypcap.examples.Ex801OfflineDissection
+```
+
+The live examples take an optional device name as their first argument. The
+name selects that device when it exists, through
+`DeviceFilter.matchIfPresent()`; otherwise the default live device is used.
+Lab runs should always pass a device, for example `lo`, so the capture does
+not land on the default device.
+
+Live capture needs root, or the capability to open capture sockets:
+
+```sh
+sudo java --enable-native-access=ALL-UNNAMED -cp ... com.slytechs.slypcap.examples.Ex803LiveCaptureFilter lo
+```
+
 ## Ready for DPDK, Napatech, or Protocol Artifacts? -> SlyWorks
 
 `slypcap` is designed as a lightweight, zero-ceremony entry point on top of
