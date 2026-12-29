@@ -88,8 +88,8 @@ java --enable-native-access=ALL-UNNAMED -cp "target/classes:$(mvn -q dependency:
 ```
 
 The live examples take an optional device name as their first argument. The
-name selects that device when it exists, through
-`DeviceFilter.matchIfPresent()`; otherwise the default live device is used.
+name selects the device with that name, through
+`SlyPcap.findDevice()`; otherwise the default live device is used.
 Lab runs should always pass a device, for example `lo`, so the capture does
 not land on the default device.
 

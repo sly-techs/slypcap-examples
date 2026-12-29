@@ -22,12 +22,9 @@
  */
 package com.slytechs.slypcap.examples;
 
-import java.util.List;
-
 import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.Packet;
 import com.slytechs.slypack.protocol.tcpip.Ip4;
-import com.slytechs.slypcap.DeviceFilter;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.NetPcapSettings;
 import com.slytechs.slypcap.PcapDevice;
@@ -37,9 +34,9 @@ import com.slytechs.slypcap.SlyPcap;
  * Captures live packets on a device with a BPF filter and prints each packet
  * from a packet handler.
  *
- * A device name given as the first argument selects that device when it
- * exists, through DeviceFilter.matchIfPresent(); otherwise the default live
- * device is used. Lab runs should always pass a device, for example lo.
+ * A device name given as the first argument selects the device with that
+ * name, through SlyPcap.findDevice(); otherwise the default live device is
+ * used. Lab runs should always pass a device, for example lo.
  *
  * Live capture needs root, or the capability to open capture sockets.
  *
@@ -48,7 +45,10 @@ import com.slytechs.slypcap.SlyPcap;
 public final class Ex803LiveCaptureFilter {
 
     public static void main(String[] args) {
-        String device = selectDevice(args.length > 0 ? args[0] : null);
+        PcapDevice selected = args.length > 0
+                ? SlyPcap.findDevice(args[0]).orElseGet(SlyPcap::defaultDevice)
+                : SlyPcap.defaultDevice();
+        String device = selected.name();
 
         Ip4 ip4 = new Ip4();
         try (NetPcapSettings settings = new NetPcapSettings()
@@ -65,23 +65,6 @@ public final class Ex803LiveCaptureFilter {
         } catch (ForeignException e) {
             System.err.println("error: " + e.getMessage());
         }
-    }
-
-    /**
-     * The named device if it exists, otherwise the default live device.
-     * matchIfPresent() returns only the named device when it exists, and
-     * otherwise falls through to the rest of the filter, here every device.
-     */
-    static String selectDevice(String name) {
-        if (name != null) {
-            try (DeviceFilter filter = new DeviceFilter().matchIfPresent(name)) {
-                List<PcapDevice> devices = SlyPcap.findDevices(filter);
-                if (devices.size() == 1) {
-                    return devices.get(0).name();
-                }
-            }
-        }
-        return SlyPcap.defaultDevice().name();
     }
 
     static void printPacket(Packet packet, Ip4 ip4) {

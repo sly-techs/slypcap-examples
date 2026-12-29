@@ -27,6 +27,7 @@ import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.NetPcapSettings;
 import com.slytechs.slypcap.PacketBurst;
 import com.slytechs.slypcap.PcapStats;
+import com.slytechs.slypcap.SlyPcap;
 
 /**
  * Captures live packets in bursts with nextBurst(), counts them, and prints
@@ -43,7 +44,9 @@ import com.slytechs.slypcap.PcapStats;
 public final class Ex811LiveBurstStats {
 
     public static void main(String[] args) {
-        String device = Ex803LiveCaptureFilter.selectDevice(args.length > 0 ? args[0] : null);
+        String device = (args.length > 0
+                ? SlyPcap.findDevice(args[0]).orElseGet(SlyPcap::defaultDevice)
+                : SlyPcap.defaultDevice()).name();
 
         try (NetPcapSettings settings = new NetPcapSettings().burstSize(8).timeout(100);
                 NetPcap pcap = NetPcap.openLive(device, settings);
