@@ -28,7 +28,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
-import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import com.slytechs.slypack.common.memory.MemoryPool;
 import com.slytechs.slypack.common.memory.PoolConfig;
@@ -42,7 +45,7 @@ import com.slytechs.slypcap.PacketBurst;
 /**
  * A capture producer thread hands persisted burst packets, through a
  * thread-safe pool, to two worker threads that process and recycle them.
- * The threads are platform threads created by a JDK ThreadFactory.
+ * An ExecutorService runs the producer and both workers.
  */
 public final class Ex812ProducerConsumer {
 
@@ -70,7 +73,7 @@ public final class Ex812ProducerConsumer {
         }
     }
 
-    public static void main(String[] args) throws Throwable {
+    public static void main(String[] args) throws Exception {
         Path path = SamplePcap.write("sly_java_ex812_", 4);
 
         try (MemoryPool pool = MemoryPool.create(new PoolConfig(128, 2048)
@@ -79,18 +82,16 @@ public final class Ex812ProducerConsumer {
                     .threading(PoolThreading.THREAD_SAFE))) {
             NetPcapSettings settings = new NetPcapSettings().packetPool(pool).burstSize(8);
 
-            try (NetPcap cap = NetPcap.openOffline(path.toString(), settings)) {
+            try (NetPcap cap = NetPcap.openOffline(path.toString(), settings);
+                 ExecutorService executor = Executors.newFixedThreadPool(3)) {
 
                 PacketQueue queue = new PacketQueue();
                 int[] produced = new int[1];
                 int[] processed = new int[2];
                 int[] tcpSeen = new int[2];
                 int tcpId = new Tcp().protocolId();
-                Throwable[] failure = new Throwable[1];
 
-                ThreadFactory threads = Thread.ofPlatform().factory();
-
-                Thread producer = threads.newThread(() -> {
+                Future<Integer> producer = executor.submit(() -> {
                     try (PacketBurst burst = PacketBurst.create(8)) {
                         while (cap.nextBurst(burst, 8) > 0) {
                             List<Packet> handed = new ArrayList<>(burst.count());
@@ -104,42 +105,32 @@ public final class Ex812ProducerConsumer {
                                 produced[0]++;
                             }
                         }
-                    } catch (Throwable e) {
-                        failure[0] = e;
                     } finally {
                         queue.finish();
                     }
+                    return produced[0];
                 });
 
-                Thread[] workers = new Thread[2];
-                for (int w = 0; w < workers.length; w++) {
+                List<Future<Integer>> workers = new ArrayList<>();
+                for (int w = 0; w < processed.length; w++) {
                     final int worker = w;
-                    workers[w] = threads.newThread(() -> {
-                        try {
-                            Packet pkt;
-                            while ((pkt = queue.pop()) != null) {
-                                processed[worker]++;
-                                if (pkt.isPresent(tcpId)) {
-                                    tcpSeen[worker]++;
-                                }
-                                pkt.recycle();
+                    Callable<Integer> consume = () -> {
+                        Packet pkt;
+                        while ((pkt = queue.pop()) != null) {
+                            processed[worker]++;
+                            if (pkt.isPresent(tcpId)) {
+                                tcpSeen[worker]++;
                             }
-                        } catch (Throwable e) {
-                            failure[0] = e;
+                            pkt.recycle();
                         }
-                    });
+                        return processed[worker];
+                    };
+                    workers.add(executor.submit(consume));
                 }
 
-                producer.start();
-                for (Thread worker : workers) {
-                    worker.start();
-                }
-                producer.join();
-                for (Thread worker : workers) {
-                    worker.join();
-                }
-                if (failure[0] != null) {
-                    throw failure[0];
+                producer.get();
+                for (Future<Integer> worker : workers) {
+                    worker.get();
                 }
 
                 System.out.println("producer=" + produced[0] + " workers=" + (processed[0] + processed[1])
