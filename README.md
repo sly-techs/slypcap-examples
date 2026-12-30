@@ -39,7 +39,7 @@ with CMake 3.25 or newer. The API is in alpha and may still change before 1.0.0.
 | `ex812_producer_consumer` | `c_ex812_producer_consumer`, `cpp_ex812_producer_consumer` | Capture producer thread handing persisted burst packets across a thread-safe pool to worker threads that call `recycle()`. |
 | `ex813_pcap_dumper` | `c_ex813_pcap_dumper`, `cpp_ex813_pcap_dumper` | Writes filtered TCP packets to a `.pcap` file with `PcapDumper` and reads them back. |
 | `ex814_tx_send_inject` | `c_ex814_tx_send_inject`, `cpp_ex814_tx_send_inject` | Pooled `TxBuffer` allocation and recycle, a two-segment chained packet made contiguous with `Packet::compact()`, and optional `--live [iface]` `send()` / `inject()`. |
-| `ex815_capture_options` | `c_ex815_capture_options`, `cpp_ex815_capture_options` | Shows capture options: timestamp sources, monitor mode support, link-layer types, capture direction, nonblocking reads with `wait()`, timestamp precision, and a standalone packet filter. |
+| `ex815_capture_options` | `c_ex815_capture_options`, `cpp_ex815_capture_options` | Shows capture options: timestamp sources, monitor mode support, link-layer types, capture direction, blocking reads with a timeout, timestamp precision, and a standalone packet filter. |
 | `ex816_platform_extensions` | `c_ex816_platform_extensions`, `cpp_ex816_platform_extensions` | Runtime `is_win_supported()` / `sly_netpcap_has_win()` checks and cross-platform `NOT_SUPPORTED` handling for Windows / Npcap extensions (`SendQueue`, `stats_ex`). |
 
 ## Build

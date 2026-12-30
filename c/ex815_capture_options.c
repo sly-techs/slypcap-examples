@@ -22,7 +22,7 @@
  * --------
  * Shows NetPcap capture options: timestamp sources and monitor mode
  * support before activation, link-layer types, capture direction,
- * nonblocking reads with wait(), timestamp precision, and a standalone
+ * blocking reads with a timeout, timestamp precision, and a standalone
  * packet filter that tests packets one by one.
  *
  * Without arguments the example reads a sample capture file. With a
@@ -104,6 +104,13 @@ int main(int argc, char **argv)
             fprintf(stderr, "create(%s) failed: %s\n", device, err.message);
             return 1;
         }
+        /* Stop after a read with no packet within one second. */
+        if (sly_netpcap_set_timeout(np, 1000, &err) != SLY_OK) {
+            fprintf(stderr, "set_timeout failed: %s\n", err.message);
+            sly_netpcap_close(np, &err);
+            return 1;
+        }
+
         int32_t types[16];
         int32_t type_count = sly_netpcap_list_timestamp_types(np, types, 16u, &err);
         print_list("timestamp sources", types, type_count > 0 ? type_count : 0);
@@ -120,9 +127,6 @@ int main(int argc, char **argv)
         /* Options that apply to an activated live handle. */
         if (sly_netpcap_set_direction(np, SLY_NETPCAP_DIR_INOUT, &err) != SLY_OK) {
             printf("capture direction not supported: %s\n", err.message);
-        }
-        if (sly_netpcap_set_nonblocking(np, true, &err) != SLY_OK) {
-            fprintf(stderr, "nonblocking mode failed: %s\n", err.message);
         }
     } else {
         snprintf(path, sizeof(path), "/tmp/sly_c_ex815_%ld.pcap", (long)getpid());
@@ -146,7 +150,6 @@ int main(int argc, char **argv)
     printf("timestamp precision: %s\n",
         sly_netpcap_timestamp_precision(np) == SLY_NETPCAP_TSTAMP_PRECISION_NANO
             ? "nanoseconds" : "microseconds");
-    printf("nonblocking: %s\n", sly_netpcap_is_nonblocking(np) ? "yes" : "no");
 
     /* A standalone filter tests packets without changing the capture filter. */
     sly_netpcap_filter_t *udp = sly_netpcap_filter_compile(np, "udp", &err);
@@ -156,22 +159,12 @@ int main(int argc, char **argv)
 
     uint32_t packets = 0u;
     uint32_t udp_packets = 0u;
-    for (uint32_t polls = 0u; packets < 4u && polls < 50u; ++polls) {
-        int32_t ready = sly_netpcap_wait(np, 100, &err);
-        if (ready < 0) {
-            fprintf(stderr, "wait failed: %s\n", err.message);
-            break;
-        }
-        if (ready == SLY_NETPCAP_WAIT_TIMEOUT) {
-            continue;
-        }
+    /* Read up to four packets. Stop at the end of a file or when a live read times out. */
+    while (packets < 4u) {
         sly_packet_t *pkt = NULL;
         int32_t rc = sly_netpcap_next(np, &pkt, &err);
-        if (rc == SLY_NETPCAP_TIMEOUT) {
-            continue;
-        }
         if (rc != SLY_NETPCAP_PACKET) {
-            break; /* end of the capture file */
+            break;
         }
         ++packets;
         if (udp != NULL && sly_netpcap_filter_match(udp, pkt, &err) == 1) {

@@ -22,7 +22,7 @@
  * --------
  * Shows NetPcap capture options: timestamp sources and monitor mode
  * support before activation, link-layer types, capture direction,
- * nonblocking reads with wait(), timestamp precision, and a standalone
+ * blocking reads with a timeout, timestamp precision, and a standalone
  * packet filter that tests packets one by one.
  *
  * Without arguments the example reads a sample capture file. With a
@@ -98,7 +98,8 @@ int main(int argc, char **argv)
             cap = NetPcap::create(device);
             print_list("timestamp sources", cap.list_timestamp_types());
             std::cout << "monitor mode supported: " << (cap.can_set_rfmon() ? "yes" : "no") << '\n';
-            cap.activate();
+            /* Stop after a read with no packet within one second. */
+            cap.timeout(std::chrono::seconds(1)).activate();
             std::cout << "live capture on " << device << '\n';
 
             /* Options that apply to an activated live handle. */
@@ -107,7 +108,6 @@ int main(int argc, char **argv)
             } catch (const NotSupportedError &ex) {
                 std::cout << "capture direction not supported: " << ex.what() << '\n';
             }
-            cap.set_nonblocking();
         } else {
             if (!example::write_sample_pcap(path, 4u)) {
                 std::cerr << "failed to write sample pcap " << path << '\n';
@@ -123,23 +123,17 @@ int main(int argc, char **argv)
                   << (cap.timestamp_precision() == TimestampPrecision::Nanoseconds
                           ? "nanoseconds" : "microseconds")
                   << '\n';
-        std::cout << "nonblocking: " << (cap.is_nonblocking() ? "yes" : "no") << '\n';
 
         /* A standalone filter tests packets without changing the capture filter. */
         PcapFilter udp = cap.compile_filter("udp");
 
         std::uint32_t packets = 0u;
         std::uint32_t udp_packets = 0u;
-        for (std::uint32_t polls = 0u; packets < 4u && polls < 50u; ++polls) {
-            if (cap.wait(std::chrono::milliseconds(100)) == WaitResult::Timeout) {
-                continue;
-            }
+        /* Read up to four packets. Stop at the end of a file or when a live read times out. */
+        while (packets < 4u) {
             Packet *pkt = cap.next();
             if (pkt == nullptr) {
-                if (cap.is_offline()) {
-                    break; /* end of the capture file */
-                }
-                continue;
+                break;
             }
             ++packets;
             if (udp.matches(*pkt)) {
