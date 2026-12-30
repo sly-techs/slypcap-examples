@@ -88,7 +88,7 @@ needs Java 22 or newer.
 | `Ex811BurstCapture` | `ex811_burst_capture` | Pool-backed `nextBurst()` and `dispatchBurst()` with `PacketBurst`, per-packet `persist()`, and `PacketBurst.recycle()`. |
 | `Ex812ProducerConsumer` | `ex812_producer_consumer` | Capture producer thread handing persisted burst packets across a thread-safe pool to worker threads that call `recycle()`. |
 | `Ex813PcapDumper` | `ex813_pcap_dumper` | Writes the TCP packets of a sample capture file to a new capture file with `PcapDumper` and reads them back. |
-| `Ex815LibpcapInterop` | `ex815_libpcap_interop` | Adopts raw libpcap `pcap_t` handles via `wrap()` in borrow and own mode, reports each handle's ownership with `handleOwnership()`, and calls raw libpcap functions through `pcapHandle()`. |
+| `Ex815CaptureOptions` | `ex815_capture_options` | Shows capture options: timestamp sources, monitor mode support, link-layer types, capture direction, timestamp precision, and a standalone packet filter. |
 | `Ex816PlatformExtensions` | `ex816_platform_extensions` | Runtime `isWinSupported()`, `isLinuxSupported()` and `isBsdSupported()` checks. |
 
 `SamplePcap` writes the same sample capture file as the C++ `sample_pcap.hpp`.
