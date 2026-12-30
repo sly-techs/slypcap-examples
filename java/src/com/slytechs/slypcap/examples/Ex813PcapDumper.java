@@ -26,7 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import com.slytechs.foreign.ForeignException;
-import com.slytechs.slypack.protocol.Packet;
+import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.PcapDumper;
 

@@ -25,12 +25,12 @@ package com.slytechs.slypcap.examples;
 import java.nio.file.Path;
 
 import com.slytechs.foreign.ForeignException;
-import com.slytechs.slypack.protocol.HeaderEntry;
-import com.slytechs.slypack.protocol.Packet;
-import com.slytechs.slypack.protocol.tcpip.Ethernet;
-import com.slytechs.slypack.protocol.tcpip.Ip4;
-import com.slytechs.slypack.protocol.tcpip.Tcp;
-import com.slytechs.slypack.protocol.tcpip.Udp;
+import com.slytechs.slypack.protocol.core.header.HeaderEntry;
+import com.slytechs.slypack.protocol.core.Packet;
+import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
+import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
+import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
+import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slypcap.NetPcap;
 
 /**

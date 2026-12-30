@@ -23,8 +23,8 @@
 package com.slytechs.slypcap.examples;
 
 import com.slytechs.foreign.ForeignException;
-import com.slytechs.slypack.protocol.Packet;
-import com.slytechs.slypack.protocol.tcpip.Ip4;
+import com.slytechs.slypack.protocol.core.Packet;
+import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.NetPcapSettings;
 import com.slytechs.slypcap.PcapDevice;
