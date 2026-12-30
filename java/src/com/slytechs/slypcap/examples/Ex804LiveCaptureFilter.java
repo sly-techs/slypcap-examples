@@ -67,11 +67,13 @@ public final class Ex804LiveCaptureFilter {
         Path path = null;
         int[] matched = new int[1];
         Tcp tcp = new Tcp();
-        try (NetPcapSettings settings = new NetPcapSettings()
+        NetPcapSettings settings = new NetPcapSettings()
                 .snaplen(2048)
                 .promiscuous(true)
                 .immediateMode(true)
-                .timeout(50)) {
+                .timeout(50);
+
+        try {
 
             if (live) {
                 iface = Ex803BasicLiveCapture.selectLiveDevice(iface);

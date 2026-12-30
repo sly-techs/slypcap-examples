@@ -61,15 +61,15 @@ public final class Ex802InterfaceEnumeration {
                 }
             }
 
-            try (DeviceFilter activeFilter = DeviceFilter.active().hasIpv4(DeviceFilter.REQUIRE)) {
-                List<PcapDevice> active = SlyPcap.findDevices(activeFilter);
-                StringBuilder line = new StringBuilder(
-                        "filtered (up, running, non-loopback, IPv4): " + active.size() + " device(s)");
-                if (!active.isEmpty()) {
-                    line.append(", first: ").append(active.get(0).name());
-                }
-                System.out.println(line);
+            DeviceFilter activeFilter = DeviceFilter.active().hasIpv4(DeviceFilter.REQUIRE);
+
+            List<PcapDevice> active = SlyPcap.findDevices(activeFilter);
+            StringBuilder line = new StringBuilder(
+                    "filtered (up, running, non-loopback, IPv4): " + active.size() + " device(s)");
+            if (!active.isEmpty()) {
+                line.append(", first: ").append(active.get(0).name());
             }
+            System.out.println(line);
 
             try {
                 System.out.println("default capture device: " + SlyPcap.defaultDevice().name());

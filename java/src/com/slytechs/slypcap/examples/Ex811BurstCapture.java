@@ -45,7 +45,9 @@ public final class Ex811BurstCapture {
     public static void main(String[] args) throws Exception {
         Path path = SamplePcap.write("sly_java_ex811_", 4);
 
-        try (NetPcapSettings settings = new NetPcapSettings().burstSize(8)) {
+        NetPcapSettings settings = new NetPcapSettings().burstSize(8);
+
+        try {
 
             // Pass 1: nextBurst() fills a burst; persist() keeps selected packets.
             int totalNext = 0;

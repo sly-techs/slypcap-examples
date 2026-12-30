@@ -77,75 +77,77 @@ public final class Ex812ProducerConsumer {
         try (MemoryPool pool = MemoryPool.create(new PoolConfig(128, 2048)
                     .viewCapacity(128)
                     .viewSize((int) Packet.SIZE)
-                    .threading(PoolThreading.THREAD_SAFE));
-                NetPcapSettings settings = new NetPcapSettings().packetPool(pool).burstSize(8);
-                NetPcap cap = NetPcap.openOffline(path.toString(), settings)) {
+                    .threading(PoolThreading.THREAD_SAFE))) {
+            NetPcapSettings settings = new NetPcapSettings().packetPool(pool).burstSize(8);
 
-            PacketQueue queue = new PacketQueue();
-            int[] produced = new int[1];
-            int[] processed = new int[2];
-            int[] tcpSeen = new int[2];
-            int tcpId = new Tcp().protocolId();
-            Throwable[] failure = new Throwable[1];
+            try (NetPcap cap = NetPcap.openOffline(path.toString(), settings)) {
 
-            ThreadFactory threads = Thread.ofPlatform().factory();
+                PacketQueue queue = new PacketQueue();
+                int[] produced = new int[1];
+                int[] processed = new int[2];
+                int[] tcpSeen = new int[2];
+                int tcpId = new Tcp().protocolId();
+                Throwable[] failure = new Throwable[1];
 
-            Thread producer = threads.newThread(() -> {
-                try (PacketBurst burst = PacketBurst.create(8)) {
-                    while (cap.nextBurst(burst, 8) > 0) {
-                        List<Packet> handed = new ArrayList<>(burst.count());
-                        for (int i = 0; i < burst.count(); i++) {
-                            handed.add(burst.packet(i).persistTo(pool));
-                        }
-                        // Release the burst's reference before handing exclusive ownership to workers.
-                        burst.recycle();
-                        for (Packet kept : handed) {
-                            queue.push(kept);
-                            produced[0]++;
-                        }
-                    }
-                } catch (Throwable e) {
-                    failure[0] = e;
-                } finally {
-                    queue.finish();
-                }
-            });
+                ThreadFactory threads = Thread.ofPlatform().factory();
 
-            Thread[] workers = new Thread[2];
-            for (int w = 0; w < workers.length; w++) {
-                final int worker = w;
-                workers[w] = threads.newThread(() -> {
-                    try {
-                        Packet pkt;
-                        while ((pkt = queue.pop()) != null) {
-                            processed[worker]++;
-                            if (pkt.isPresent(tcpId)) {
-                                tcpSeen[worker]++;
+                Thread producer = threads.newThread(() -> {
+                    try (PacketBurst burst = PacketBurst.create(8)) {
+                        while (cap.nextBurst(burst, 8) > 0) {
+                            List<Packet> handed = new ArrayList<>(burst.count());
+                            for (int i = 0; i < burst.count(); i++) {
+                                handed.add(burst.packet(i).persistTo(pool));
                             }
-                            pkt.recycle();
+                            // Release the burst's reference before handing exclusive ownership to workers.
+                            burst.recycle();
+                            for (Packet kept : handed) {
+                                queue.push(kept);
+                                produced[0]++;
+                            }
                         }
                     } catch (Throwable e) {
                         failure[0] = e;
+                    } finally {
+                        queue.finish();
                     }
                 });
-            }
 
-            producer.start();
-            for (Thread worker : workers) {
-                worker.start();
-            }
-            producer.join();
-            for (Thread worker : workers) {
-                worker.join();
-            }
-            if (failure[0] != null) {
-                throw failure[0];
-            }
+                Thread[] workers = new Thread[2];
+                for (int w = 0; w < workers.length; w++) {
+                    final int worker = w;
+                    workers[w] = threads.newThread(() -> {
+                        try {
+                            Packet pkt;
+                            while ((pkt = queue.pop()) != null) {
+                                processed[worker]++;
+                                if (pkt.isPresent(tcpId)) {
+                                    tcpSeen[worker]++;
+                                }
+                                pkt.recycle();
+                            }
+                        } catch (Throwable e) {
+                            failure[0] = e;
+                        }
+                    });
+                }
 
-            System.out.println("producer=" + produced[0] + " workers=" + (processed[0] + processed[1])
-                    + " tcp=" + (tcpSeen[0] + tcpSeen[1]));
-            System.out.println("packet pool after recycle: " + pool.remaining() + " of "
-                    + pool.capacity() + " buffers free");
+                producer.start();
+                for (Thread worker : workers) {
+                    worker.start();
+                }
+                producer.join();
+                for (Thread worker : workers) {
+                    worker.join();
+                }
+                if (failure[0] != null) {
+                    throw failure[0];
+                }
+
+                System.out.println("producer=" + produced[0] + " workers=" + (processed[0] + processed[1])
+                        + " tcp=" + (tcpSeen[0] + tcpSeen[1]));
+                System.out.println("packet pool after recycle: " + pool.remaining() + " of "
+                        + pool.capacity() + " buffers free");
+            }
         } catch (Throwable e) {
             System.err.println("error: " + e.getMessage());
             System.exit(1);

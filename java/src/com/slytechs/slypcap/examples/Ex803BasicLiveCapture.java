@@ -71,8 +71,9 @@ public final class Ex803BasicLiveCapture {
                     System.exit(1);
                 }
 
-                try (NetPcapSettings settings = new NetPcapSettings();
-                        NetPcap cap = NetPcap.create(iface, settings)) {
+                NetPcapSettings settings = new NetPcapSettings();
+
+                try (NetPcap cap = NetPcap.create(iface, settings)) {
                     cap.snaplen(2048).promiscuous(true).timeout(100).activate();
 
                     System.out.println("live capture on " + iface + " (up to 5 packets)...");
