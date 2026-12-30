@@ -22,9 +22,6 @@
  */
 package com.slytechs.slypcap.examples;
 
-import java.lang.foreign.Arena;
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -66,44 +63,41 @@ public final class Ex806ProtocolDissection {
             Http http = new Http();
 
             Packet pkt;
-            try (Arena methodLength = Arena.ofConfined()) {
-                MemorySegment lengthOut = methodLength.allocate(ValueLayout.JAVA_LONG);
-                while ((pkt = cap.next()) != null) {
+            while ((pkt = cap.next()) != null) {
 
-                    StringBuilder line = new StringBuilder(
-                            "frame #" + pkt.frameNumber() + " (" + pkt.headerCount() + " headers):");
+                StringBuilder line = new StringBuilder(
+                        "frame #" + pkt.frameNumber() + " (" + pkt.headerCount() + " headers):");
 
-                    if (pkt.hasHeader(eth)) {
-                        ethN++;
-                        line.append(String.format(" Eth(0x%04x)", eth.type()));
-                    }
-                    if (pkt.hasHeader(ip4)) {
-                        ip4N++;
-                        line.append(" IPv4(proto=").append(ip4.protocol()).append(",ttl=").append(ip4.ttl()).append(')');
-                    }
-                    if (pkt.hasHeader(tcp)) {
-                        tcpN++;
-                        line.append(" TCP(").append(tcp.srcPort()).append("->").append(tcp.dstPort()).append(')');
-                    }
-                    if (pkt.hasHeader(udp)) {
-                        udpN++;
-                        line.append(" UDP(").append(udp.srcPort()).append("->").append(udp.dstPort()).append(')');
-                    }
-                    if (pkt.hasHeader(arp)) {
-                        arpN++;
-                        line.append(" ARP(op=").append(arp.operation()).append(')');
-                    }
-                    if (pkt.hasHeader(dns)) {
-                        dnsN++;
-                        line.append(" DNS(qd=").append(dns.questionCount()).append(')');
-                    }
-                    if (pkt.hasHeader(http)) {
-                        httpN++;
-                        String method = http.method(lengthOut);
-                        line.append(" HTTP(").append(method).append(')');
-                    }
-                    System.out.println(line);
+                if (pkt.hasHeader(eth)) {
+                    ethN++;
+                    line.append(String.format(" Eth(0x%04x)", eth.type()));
                 }
+                if (pkt.hasHeader(ip4)) {
+                    ip4N++;
+                    line.append(" IPv4(proto=").append(ip4.protocol()).append(",ttl=").append(ip4.ttl()).append(')');
+                }
+                if (pkt.hasHeader(tcp)) {
+                    tcpN++;
+                    line.append(" TCP(").append(tcp.srcPort()).append("->").append(tcp.dstPort()).append(')');
+                }
+                if (pkt.hasHeader(udp)) {
+                    udpN++;
+                    line.append(" UDP(").append(udp.srcPort()).append("->").append(udp.dstPort()).append(')');
+                }
+                if (pkt.hasHeader(arp)) {
+                    arpN++;
+                    line.append(" ARP(op=").append(arp.operation()).append(')');
+                }
+                if (pkt.hasHeader(dns)) {
+                    dnsN++;
+                    line.append(" DNS(qd=").append(dns.questionCount()).append(')');
+                }
+                if (pkt.hasHeader(http)) {
+                    httpN++;
+                    String method = http.method();
+                    line.append(" HTTP(").append(method).append(')');
+                }
+                System.out.println(line);
             }
 
             System.out.println("dissected: eth=" + ethN + " ip4=" + ip4N + " tcp=" + tcpN
