@@ -93,7 +93,7 @@ find_package(slypack-protocol-web CONFIG QUIET)
 find_package(slypcap CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
-# libpcap headers and library for ex815_libpcap_interop (direct pcap_* calls).
+# libpcap headers and library used by the examples build.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
   pkg_check_modules(PC_LIBPCAP QUIET libpcap)
@@ -164,7 +164,7 @@ set(_examples
     ex812_producer_consumer
     ex813_pcap_dumper
     ex814_tx_send_inject
-    ex815_libpcap_interop
+    ex815_capture_options
     ex816_platform_extensions)
 
 if(SLY_BUILD_TESTS)
@@ -201,7 +201,7 @@ function(sly_add_netpcap_example target source)
   if(_pack_defs)
     target_compile_definitions(${target} PRIVATE ${_pack_defs})
   endif()
-  if(target MATCHES "ex815_libpcap_interop")
+  if(target MATCHES "ex815_capture_options")
     target_link_libraries(${target} PRIVATE sly_libpcap)
   endif()
   if(SLY_BUILD_TESTS)
