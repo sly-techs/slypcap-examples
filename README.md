@@ -69,26 +69,44 @@ From a workspace containing the sibling SDK repositories:
 
 ## Java Examples
 
-The `java/` directory is one Maven project with four Java examples for the
-slypcap-java bindings. It builds against the installed slypcap-java and
-slypack-java 0.5.0-SNAPSHOT artifacts and needs Java 22 or newer.
+The `java/` directory is one Maven project with Java examples for the
+slypcap-java bindings, one for each C++ example they can support. They use the
+same numbers and names as the C++ examples and print the same output. It builds
+against the installed slypcap-java and slypack-java 0.5.0-SNAPSHOT artifacts and
+needs Java 22 or newer.
 
-| Example | Description |
-| --- | --- |
-| `Ex801OfflineDissection` | Reads an offline capture file and prints Ethernet, IPv4 and TCP or UDP header fields. |
-| `Ex803LiveCaptureFilter` | Captures live on a device with a BPF filter and prints packets from a packet handler. |
-| `Ex811LiveBurstStats` | Captures live in bursts and prints the capture statistics at the end. |
-| `Ex813PcapDumper` | Reads an offline capture file and writes its TCP packets to a new capture file. |
+| Example | C++ counterpart | Description |
+| --- | --- | --- |
+| `Ex801HelloWorld` | `ex801_hello_world` | Minimal offline capture with `next()` and IPv4/TCP summary output. |
+| `Ex802InterfaceEnumeration` | `ex802_interface_enumeration` | Lists host capture interfaces with `findAllDevices()`, their flags, descriptions and addresses, lists the active non-loopback devices with an IPv4 address using `DeviceFilter`, and shows `defaultDevice()`. |
+| `Ex803BasicLiveCapture` | `ex803_basic_live_capture` | Reads a sample capture file with `loop()` by default; `--live [device]` captures with `create()` / `activate()`. |
+| `Ex804LiveCaptureFilter` | `ex804_live_capture_filter` | Configures `NetPcapSettings`, applies a BPF `filter()`, dispatches packets, and queries `stats()` when live. |
+| `Ex805OfflineFileReading` | `ex805_offline_file_reading` | Opens a sample capture file, inspects the link-layer type and snapshot length, and reads with `next()` to the end of the file. |
+| `Ex806ProtocolDissection` | `ex806_protocol_dissection` | Dissects Ethernet, IPv4, TCP, UDP, ARP, DNS and HTTP headers. |
+| `Ex807PacketCounter` | `ex807_packet_counter` | Tallies per-protocol packet and byte counts using `loop()`. |
+| `Ex810SelectivePersistence` | `ex810_selective_persistence` | `dispatch()` with selective `persist()` on TCP packets and clean `recycle()`. |
+| `Ex811BurstCapture` | `ex811_burst_capture` | Pool-backed `nextBurst()` and `dispatchBurst()` with `PacketBurst`, per-packet `persist()`, and `PacketBurst.recycle()`. |
+| `Ex812ProducerConsumer` | `ex812_producer_consumer` | Capture producer thread handing persisted burst packets across a thread-safe pool to worker threads that call `recycle()`. |
+| `Ex813PcapDumper` | `ex813_pcap_dumper` | Writes the TCP packets of a sample capture file to a new capture file with `PcapDumper` and reads them back. |
+| `Ex815LibpcapInterop` | `ex815_libpcap_interop` | Adopts raw libpcap `pcap_t` handles via `wrap()` in borrow and own mode, reports each handle's ownership with `handleOwnership()`, and calls raw libpcap functions through `pcapHandle()`. |
+| `Ex816PlatformExtensions` | `ex816_platform_extensions` | Runtime `isWinSupported()`, `isLinuxSupported()` and `isBsdSupported()` checks. |
+
+`SamplePcap` writes the same sample capture file as the C++ `sample_pcap.hpp`.
+
+`ex814_tx_send_inject` has no Java example yet: the Java `Memory` has no
+`setWindow()`, and `Packet` has no accessor for its memory segment chain, so the
+chained packet cannot be built from Java.
 
 ```sh
 cd java
 mvn compile
 java --enable-native-access=ALL-UNNAMED -cp "target/classes:$(mvn -q dependency:build-classpath -Dmdep.outputFile=/dev/stdout)" \
-    com.slytechs.slypcap.examples.Ex801OfflineDissection
+    com.slytechs.slypcap.examples.Ex801HelloWorld
 ```
 
-The live examples take an optional device name as their first argument. The
-name selects the device with that name, through
+The live examples `Ex803BasicLiveCapture` and `Ex804LiveCaptureFilter` accept
+`--live [device]`, or a device name as the first argument, like their C++
+counterparts. The name selects the device with that name, through
 `SlyPcap.findDevice()`; otherwise the default live device is used.
 Lab runs should always pass a device, for example `lo`, so the capture does
 not land on the default device.
@@ -96,7 +114,7 @@ not land on the default device.
 Live capture needs root, or the capability to open capture sockets:
 
 ```sh
-sudo java --enable-native-access=ALL-UNNAMED -cp ... com.slytechs.slypcap.examples.Ex803LiveCaptureFilter lo
+sudo java --enable-native-access=ALL-UNNAMED -cp ... com.slytechs.slypcap.examples.Ex803BasicLiveCapture --live lo
 ```
 
 ## Ready for DPDK, Napatech, or Protocol Artifacts? -> SlyWorks

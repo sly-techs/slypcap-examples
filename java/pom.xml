@@ -52,6 +52,14 @@
             <groupId>com.slytechs</groupId>
             <artifactId>slypack-protocol-tcpip</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.slytechs</groupId>
+            <artifactId>slypack-protocol-infra</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs</groupId>
+            <artifactId>slypack-protocol-web</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

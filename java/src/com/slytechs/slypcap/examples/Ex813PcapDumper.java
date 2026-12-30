@@ -18,7 +18,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * example ex813: writing packets to a capture file (Java)
+ * example ex813: writing packets with PcapDumper (Java)
  */
 package com.slytechs.slypcap.examples;
 
@@ -27,43 +27,50 @@ import java.nio.file.Path;
 
 import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
+import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.PcapDumper;
 
 /**
- * Reads an offline capture file and writes its TCP packets to a new capture
- * file with a PcapDumper, then reads the new file back.
- *
- * Usage: Ex813PcapDumper [file.pcap]
+ * Reads a sample capture file, writes its TCP packets to a new capture file
+ * with PcapDumper, and reads the written file back.
  */
 public final class Ex813PcapDumper {
 
     public static void main(String[] args) throws Exception {
-        Path input = args.length > 0 ? Path.of(args[0]) : SamplePcap.write();
-        Path output = Files.createTempFile("slypcap-java-dump-", ".pcap");
+        Path inPath = SamplePcap.write("sly_java_ex813_in_", 3);
+        Path outPath = Files.createTempFile("sly_java_ex813_out_", ".pcap");
 
-        try (NetPcap pcap = NetPcap.openOffline(input.toString());
-                PcapDumper dumper = pcap.dumpOpen(output.toString())) {
-
-            pcap.filter("tcp");
-            Packet packet;
-            while ((packet = pcap.next()) != null) {
-                dumper.write(packet);
+        try {
+            long written;
+            try (NetPcap src = NetPcap.openOffline(inPath.toString());
+                    PcapDumper dumper = PcapDumper.open(outPath.toString(), src.l2FrameType(), 65535)) {
+                int tcpId = new Tcp().protocolId();
+                Packet pkt;
+                while ((pkt = src.next()) != null) {
+                    if (pkt.isPresent(tcpId)) {
+                        dumper.write(pkt);
+                    }
+                }
+                dumper.flush();
+                written = dumper.packetCount();
             }
-            System.out.println("wrote " + dumper.packetCount() + " TCP packets to " + output.getFileName());
+
+            int readback = 0;
+            try (NetPcap reader = NetPcap.openOffline(outPath.toString())) {
+                while (reader.next() != null) {
+                    readback++;
+                }
+            }
+
+            System.out.println("dumped " + written + " TCP packets; reopened " + outPath
+                    + " and read back " + readback + " packets");
         } catch (ForeignException e) {
             System.err.println("error: " + e.getMessage());
+            System.exit(1);
+        } finally {
+            Files.deleteIfExists(inPath);
+            Files.deleteIfExists(outPath);
         }
-
-        try (NetPcap pcap = NetPcap.openOffline(output.toString())) {
-            int count = 0;
-            while (pcap.next() != null) {
-                count++;
-            }
-            System.out.println("read back " + count + " packets");
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-        }
-        Files.deleteIfExists(output);
     }
 }
