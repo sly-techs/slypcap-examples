@@ -25,7 +25,6 @@ package com.slytechs.slypcap.examples;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.SlyPcap;
@@ -52,9 +51,6 @@ public final class Ex805OfflineFileReading {
             }
 
             System.out.println("read " + count + " packets (" + totalBytes + " bytes) to clean EOF");
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(path);
         }

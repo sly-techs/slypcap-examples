@@ -22,7 +22,6 @@
  */
 package com.slytechs.slypcap.examples;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypcap.SlyPcap;
 
 /**
@@ -32,13 +31,8 @@ import com.slytechs.slypcap.SlyPcap;
 public final class Ex816PlatformExtensions {
 
     public static void main(String[] args) {
-        try {
-            System.out.println("platform extensions: win=" + (SlyPcap.isWinSupported() ? 1 : 0)
-                    + " linux=" + (SlyPcap.isLinuxSupported() ? 1 : 0)
-                    + " bsd=" + (SlyPcap.isBsdSupported() ? 1 : 0));
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
-        }
+        System.out.println("platform extensions: win=" + (SlyPcap.isWinSupported() ? 1 : 0)
+                + " linux=" + (SlyPcap.isLinuxSupported() ? 1 : 0)
+                + " bsd=" + (SlyPcap.isBsdSupported() ? 1 : 0));
     }
 }

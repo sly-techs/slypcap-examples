@@ -32,7 +32,6 @@ import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.Ownership;
 
@@ -102,9 +101,6 @@ public final class Ex815LibpcapInterop {
             try (NetPcap cap = NetPcap.openOffline(path.toString())) {
                 System.out.println("open_offline handle: ownership=" + ownershipName(cap.handleOwnership()));
             }
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(path);
         }

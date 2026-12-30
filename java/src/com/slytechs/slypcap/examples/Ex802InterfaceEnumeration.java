@@ -24,7 +24,6 @@ package com.slytechs.slypcap.examples;
 
 import java.util.List;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypcap.DeviceFilter;
 import com.slytechs.slypcap.PcapAddress;
 import com.slytechs.slypcap.PcapDevice;
@@ -38,47 +37,42 @@ import com.slytechs.slypcap.SlyPcap;
 public final class Ex802InterfaceEnumeration {
 
     public static void main(String[] args) {
-        try {
-            System.out.println("libpcap: " + SlyPcap.libpcapVersion());
+        System.out.println("libpcap: " + SlyPcap.libpcapVersion());
 
-            List<PcapDevice> devs = SlyPcap.findAllDevices();
-            System.out.println("found " + devs.size() + " capture device(s)");
+        List<PcapDevice> devs = SlyPcap.findAllDevices();
+        System.out.println("found " + devs.size() + " capture device(s)");
 
-            for (int i = 0; i < devs.size(); i++) {
-                PcapDevice dev = devs.get(i);
-                System.out.printf("  [%d] %-16s flags=0x%08x (%s)%s%s%n", i, dev.name(), dev.flags(),
-                        dev.flagsToString(), dev.description().isEmpty() ? "" : " - ", dev.description());
+        for (int i = 0; i < devs.size(); i++) {
+            PcapDevice dev = devs.get(i);
+            System.out.printf("  [%d] %-16s flags=0x%08x (%s)%s%s%n", i, dev.name(), dev.flags(),
+                    dev.flagsToString(), dev.description().isEmpty() ? "" : " - ", dev.description());
 
-                for (PcapAddress addr : dev.addresses()) {
-                    if (!addr.address().isEmpty()) {
-                        StringBuilder line = new StringBuilder(
-                                "       family=" + addr.family() + " addr=" + addr.address());
-                        if (!addr.netmask().isEmpty()) {
-                            line.append(" netmask=").append(addr.netmask());
-                        }
-                        System.out.println(line);
+            for (PcapAddress addr : dev.addresses()) {
+                if (!addr.address().isEmpty()) {
+                    StringBuilder line = new StringBuilder(
+                            "       family=" + addr.family() + " addr=" + addr.address());
+                    if (!addr.netmask().isEmpty()) {
+                        line.append(" netmask=").append(addr.netmask());
                     }
+                    System.out.println(line);
                 }
             }
+        }
 
-            DeviceFilter activeFilter = DeviceFilter.active().hasIpv4(DeviceFilter.REQUIRE);
+        DeviceFilter activeFilter = DeviceFilter.active().hasIpv4(DeviceFilter.REQUIRE);
 
-            List<PcapDevice> active = SlyPcap.findDevices(activeFilter);
-            StringBuilder line = new StringBuilder(
-                    "filtered (up, running, non-loopback, IPv4): " + active.size() + " device(s)");
-            if (!active.isEmpty()) {
-                line.append(", first: ").append(active.get(0).name());
-            }
-            System.out.println(line);
+        List<PcapDevice> active = SlyPcap.findDevices(activeFilter);
+        StringBuilder line = new StringBuilder(
+                "filtered (up, running, non-loopback, IPv4): " + active.size() + " device(s)");
+        if (!active.isEmpty()) {
+            line.append(", first: ").append(active.get(0).name());
+        }
+        System.out.println(line);
 
-            try {
-                System.out.println("default capture device: " + SlyPcap.defaultDevice().name());
-            } catch (ForeignException e) {
-                System.out.println("default capture device: (none)");
-            }
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
+        if (!active.isEmpty() || !SlyPcap.findDevices(DeviceFilter.active()).isEmpty()) {
+            System.out.println("default capture device: " + SlyPcap.defaultDevice().name());
+        } else {
+            System.out.println("default capture device: (none)");
         }
     }
 }

@@ -28,7 +28,6 @@ import java.lang.foreign.ValueLayout;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.infra.dns.Dns;
 import com.slytechs.slypack.protocol.tcpip.arp.Arp;
@@ -109,9 +108,6 @@ public final class Ex806ProtocolDissection {
 
             System.out.println("dissected: eth=" + ethN + " ip4=" + ip4N + " tcp=" + tcpN
                     + " udp=" + udpN + " arp=" + arpN + " dns=" + dnsN + " http=" + httpN);
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(path);
         }

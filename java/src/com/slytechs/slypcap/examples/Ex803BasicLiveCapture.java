@@ -25,7 +25,7 @@ package com.slytechs.slypcap.examples;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
+import com.slytechs.slypcap.DeviceFilter;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.NetPcapSettings;
 import com.slytechs.slypcap.SlyPcap;
@@ -94,9 +94,6 @@ public final class Ex803BasicLiveCapture {
                 });
             }
             System.out.println("offline loop captured " + totals[0] + " packets (" + totals[1] + " bytes)");
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             if (path != null) {
                 Files.deleteIfExists(path);
@@ -112,10 +109,9 @@ public final class Ex803BasicLiveCapture {
                 return named.get().name();
             }
         }
-        try {
-            return SlyPcap.defaultDevice().name();
-        } catch (ForeignException e) {
+        if (SlyPcap.findDevices(DeviceFilter.active()).isEmpty()) {
             return "";
         }
+        return SlyPcap.defaultDevice().name();
     }
 }

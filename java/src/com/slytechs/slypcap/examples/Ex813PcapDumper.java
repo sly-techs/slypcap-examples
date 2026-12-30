@@ -25,7 +25,6 @@ package com.slytechs.slypcap.examples;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypcap.NetPcap;
@@ -65,9 +64,6 @@ public final class Ex813PcapDumper {
 
             System.out.println("dumped " + written + " TCP packets; reopened " + outPath
                     + " and read back " + readback + " packets");
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(inPath);
             Files.deleteIfExists(outPath);

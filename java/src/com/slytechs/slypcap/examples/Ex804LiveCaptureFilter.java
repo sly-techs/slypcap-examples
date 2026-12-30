@@ -25,7 +25,6 @@ package com.slytechs.slypcap.examples;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypcap.NetPcap;
 import com.slytechs.slypcap.NetPcapSettings;
@@ -104,9 +103,6 @@ public final class Ex804LiveCaptureFilter {
                 });
             }
             System.out.println("BPF filter 'tcp port 80' matched " + matched[0] + " packets");
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             if (path != null) {
                 Files.deleteIfExists(path);

@@ -30,7 +30,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.ThreadFactory;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.common.memory.MemoryPool;
 import com.slytechs.slypack.common.memory.PoolConfig;
 import com.slytechs.slypack.common.memory.PoolThreading;
@@ -71,7 +70,7 @@ public final class Ex812ProducerConsumer {
         }
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws Throwable {
         Path path = SamplePcap.write("sly_java_ex812_", 4);
 
         try (MemoryPool pool = MemoryPool.create(new PoolConfig(128, 2048)
@@ -148,9 +147,6 @@ public final class Ex812ProducerConsumer {
                 System.out.println("packet pool after recycle: " + pool.remaining() + " of "
                         + pool.capacity() + " buffers free");
             }
-        } catch (Throwable e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(path);
         }

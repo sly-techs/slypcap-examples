@@ -27,7 +27,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.common.memory.MemoryPool;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
@@ -68,9 +67,6 @@ public final class Ex810SelectivePersistence {
             }
             System.out.println("after recycle: packet pool: " + pool.remaining() + " of "
                     + pool.capacity() + " buffers free");
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(path);
         }

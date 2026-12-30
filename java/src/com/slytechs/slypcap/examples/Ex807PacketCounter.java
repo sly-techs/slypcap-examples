@@ -25,7 +25,6 @@ package com.slytechs.slypcap.examples;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.tcpip.arp.Arp;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
@@ -69,9 +68,6 @@ public final class Ex807PacketCounter {
 
             System.out.printf("packets=%d bytes=%d (tcp=%d udp=%d arp=%d other=%d)%n",
                     counts[0], counts[1], counts[2], counts[3], counts[4], counts[5]);
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
         } finally {
             Files.deleteIfExists(path);
         }
