@@ -70,9 +70,9 @@ From a workspace containing the sibling SDK repositories:
 ## Java Examples
 
 The `java/` directory is one Maven project with Java examples for the
-slypcap-java bindings, one for each C++ example they can support. They use the
+`slypcap-java-bindings` repository, one for each C++ example they can support. They use the
 same numbers and names as the C++ examples and print the same output. It builds
-against the installed slypcap-java and slypack-java 0.5.0-SNAPSHOT artifacts and
+against the installed slypcap-java-bindings and slypack-java-bindings 0.5.0-SNAPSHOT artifacts and
 needs Java 22 or newer.
 
 | Example | C++ counterpart | Description |
