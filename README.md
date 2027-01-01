@@ -12,7 +12,7 @@ privileges or live traffic required). Examples that support live interfaces (`ex
 
 ## Status
 
-This repository is part of the Sly Techs native SDK release **0.6.0**. All SDK
+This repository is part of the Sly Techs native SDK release **0.6.1**. All SDK
 libraries share this lockstep version. The examples are written in C11 and C++20 and build
 with CMake 3.25 or newer. The API is in alpha and may still change before 1.0.0.
 
@@ -72,7 +72,7 @@ From a workspace containing the sibling SDK repositories:
 The `java/` directory is one Maven project with Java examples for the
 `slypcap-java-bindings` repository, one for each C++ example they can support. They use the
 same numbers and names as the C++ examples and print the same output. It builds
-against the installed slypcap-java-bindings and slypack-java-bindings 0.6.0 artifacts and
+against the installed slypcap-java-bindings and slypack-java-bindings 0.6.1 artifacts and
 needs Java 22 or newer.
 
 | Example | C++ counterpart | Description |
